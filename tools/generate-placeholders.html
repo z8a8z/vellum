@@ -1,0 +1,1026 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Vellum — Local Placeholder Asset Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121212'/%3E%3Cpath d='M18 18 L32 46 L46 18' fill='none' stroke='%23F4F1EA' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='52' r='3.5' fill='%238AB4F8'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #121212;
+      --card: #1C1C1E;
+      --cream: #F4F1EA;
+      --accent: #8AB4F8;
+      --muted: #A1A1AA;
+      --border: rgba(244, 241, 234, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--cream);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 40px 24px 72px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 32px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+      margin: 0 0 8px;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(28px, 4vw, 38px);
+      font-weight: 600;
+      margin: 0 0 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      max-width: 640px;
+      font-size: 15px;
+    }
+
+    .lead code {
+      color: var(--cream);
+      background: rgba(244, 241, 234, 0.08);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 13px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #121212;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 13px 22px;
+      cursor: pointer;
+      transition: background-color 180ms ease, transform 120ms ease;
+    }
+
+    .btn-primary:hover {
+      background: #a6c6fa;
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      appearance: none;
+      border: 1px solid rgba(244, 241, 234, 0.16);
+      border-radius: 8px;
+      background: rgba(244, 241, 234, 0.04);
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 9px 14px;
+      cursor: pointer;
+      transition: border-color 180ms ease, background-color 180ms ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: rgba(244, 241, 234, 0.34);
+      background: rgba(244, 241, 234, 0.09);
+    }
+
+    .status-bar {
+      display: none;
+      margin-bottom: 24px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(138, 180, 248, 0.35);
+      background: rgba(138, 180, 248, 0.1);
+      color: var(--cream);
+      font-size: 14px;
+    }
+
+    .status-bar.visible {
+      display: block;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.7);
+    }
+
+    .preview-stage {
+      background: #161618;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 240px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .preview-stage canvas {
+      max-width: 100%;
+      max-height: 280px;
+      width: auto;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+    }
+
+    .card-body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .asset-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      color: var(--cream);
+      word-break: break-all;
+      margin: 0;
+    }
+
+    .asset-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .card-footer {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .size-tag {
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div>
+        <p class="eyebrow">Local Developer Utility · Not Linked on Live Site</p>
+        <h1>Vellum Placeholder Asset Generator</h1>
+        <p class="lead">
+          Generates dark-studio placeholder assets at exact production dimensions for zero-CLS testing.
+          Save downloaded files into your project's <code>images/</code> folder before deploying.
+        </p>
+      </div>
+      <div class="actions">
+        <button type="button" id="download-all-btn" class="btn-primary">
+          Generate &amp; Download All 5 Assets
+        </button>
+      </div>
+    </header>
+
+    <div id="status-bar" class="status-bar" role="status" aria-live="polite"></div>
+    <section id="asset-grid" class="grid" aria-label="Generated placeholder previews"></section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var ASSETS = [
+        {
+          id: 'studio-modes',
+          targetPath: 'images/vellum-studio-modes-dark-ui.webp',
+          filename: 'vellum-studio-modes-dark-ui.webp',
+          width: 600,
+          height: 1200,
+          mime: 'image/webp',
+          quality: 0.9,
+          title: 'Vellum Studio Modes (Dark UI)',
+          render: renderStudioModes,
+        },
+        {
+          id: 'frame-mockup',
+          targetPath: 'images/vellum-4k-frame-mockup-export.webp',
+          filename: 'vellum-4k-frame-mockup-export.webp',
+          width: 800,
+          height: 600,
+          mime: 'image/webp',
+          quality: 0.9,
+          title: '4K Frame Mockup Export',
+          render: renderFrameMockup,
+        },
+        {
+          id: 'flowers-wash',
+          targetPath: 'images/vellum-watercolor-flowers-wash.webp',
+          filename: 'vellum-watercolor-flowers-wash.webp',
+          width: 800,
+          height: 600,
+          mime: 'image/webp',
+          quality: 0.9,
+          title: 'Wet-on-Wet Watercolor Flowers Wash',
+          render: renderFlowersWash,
+        },
+        {
+          id: 'trace-auto-mask',
+          targetPath: 'images/vellum-trace-auto-mask-demo.webp',
+          filename: 'vellum-trace-auto-mask-demo.webp',
+          width: 800,
+          height: 600,
+          mime: 'image/webp',
+          quality: 0.9,
+          title: 'Trace & Auto-Mask Demo',
+          render: renderTraceAutoMask,
+        },
+        {
+          id: 'og-share',
+          targetPath: 'images/vellum-og-share.jpg',
+          filename: 'vellum-og-share.jpg',
+          width: 1200,
+          height: 630,
+          mime: 'image/jpeg',
+          quality: 0.92,
+          title: 'Open Graph Social Share Card',
+          render: renderOgShare,
+        },
+      ];
+
+      /* ----------------------------------------------------------------------
+       * Canvas Drawing Helpers
+       * ---------------------------------------------------------------------- */
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function paintStudioBackdrop(ctx, w, h) {
+        ctx.fillStyle = '#121212';
+        ctx.fillRect(0, 0, w, h);
+
+        var g1 = ctx.createRadialGradient(w * 0.22, h * 0.18, 10, w * 0.22, h * 0.18, Math.max(w, h) * 0.65);
+        g1.addColorStop(0, 'rgba(138, 180, 248, 0.14)');
+        g1.addColorStop(1, 'rgba(18, 18, 18, 0)');
+        ctx.fillStyle = g1;
+        ctx.fillRect(0, 0, w, h);
+
+        var g2 = ctx.createRadialGradient(w * 0.82, h * 0.84, 10, w * 0.82, h * 0.84, Math.max(w, h) * 0.55);
+        g2.addColorStop(0, 'rgba(244, 241, 234, 0.08)');
+        g2.addColorStop(1, 'rgba(18, 18, 18, 0)');
+        ctx.fillStyle = g2;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      function paintPaperGrain(ctx, x, y, w, h, seed) {
+        var s = seed || 42;
+        function rand() {
+          s = (s * 16807) % 2147483647;
+          return (s - 1) / 2147483646;
+        }
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, w, h);
+        ctx.clip();
+        for (var i = 0; i < 1600; i += 1) {
+          var px = x + rand() * w;
+          var py = y + rand() * h;
+          var alpha = 0.015 + rand() * 0.03;
+          ctx.fillStyle = rand() > 0.5 ? 'rgba(65, 58, 48, ' + alpha + ')' : 'rgba(255, 255, 255, ' + alpha + ')';
+          ctx.fillRect(px, py, 1.5, 1.5);
+        }
+        ctx.restore();
+      }
+
+      function paintWatercolorBlob(ctx, cx, cy, rx, ry, colorStops, rotation) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rotation || 0);
+        ctx.scale(1, ry / rx);
+        var grad = ctx.createRadialGradient(-rx * 0.15, -rx * 0.15, rx * 0.08, 0, 0, rx);
+        colorStops.forEach(function (stop) {
+          grad.addColorStop(stop[0], stop[1]);
+        });
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, rx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawVellumMonogram(ctx, cx, cy, size) {
+        var half = size / 2;
+        ctx.save();
+        drawRoundedRect(ctx, cx - half, cy - half, size, size, size * 0.24);
+        ctx.fillStyle = '#121212';
+        ctx.fill();
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = 'rgba(138, 180, 248, 0.55)';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(cx - size * 0.22, cy - size * 0.2);
+        ctx.lineTo(cx, cy + size * 0.2);
+        ctx.lineTo(cx + size * 0.22, cy - size * 0.2);
+        ctx.strokeStyle = '#F4F1EA';
+        ctx.lineWidth = Math.max(2.5, size * 0.065);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy + size * 0.3, Math.max(2.5, size * 0.055), 0, Math.PI * 2);
+        ctx.fillStyle = '#8AB4F8';
+        ctx.fill();
+        ctx.restore();
+      }
+
+      /* ----------------------------------------------------------------------
+       * Individual Asset Renderers
+       * ---------------------------------------------------------------------- */
+
+      // 1. images/vellum-studio-modes-dark-ui.webp (600x1200)
+      function renderStudioModes(ctx, w, h) {
+        paintStudioBackdrop(ctx, w, h);
+
+        // Phone / Android tablet frame
+        var frameX = 40;
+        var frameY = 38;
+        var frameW = w - 80;
+        var frameH = h - 76;
+
+        drawRoundedRect(ctx, frameX, frameY, frameW, frameH, 42);
+        ctx.fillStyle = '#1C1C1E';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(244, 241, 234, 0.14)';
+        ctx.stroke();
+
+        // Top studio app bar
+        ctx.fillStyle = '#F4F1EA';
+        ctx.font = '600 22px "Playfair Display", Georgia, serif';
+        ctx.fillText('Vellum', frameX + 34, frameY + 62);
+
+        ctx.fillStyle = '#A1A1AA';
+        ctx.font = '500 13px Inter, sans-serif';
+        ctx.fillText('300 GSM Cold-Press · Wet Studio', frameX + 34, frameY + 86);
+
+        // Studio mode tabs
+        var modes = ['Freehand', 'Trace', 'Auto-Mask'];
+        var tabY = frameY + 112;
+        var tabW = (frameW - 68 - 20) / 3;
+        modes.forEach(function (mode, i) {
+          var tx = frameX + 34 + i * (tabW + 10);
+          drawRoundedRect(ctx, tx, tabY, tabW, 40, 10);
+          ctx.fillStyle = i === 0 ? '#8AB4F8' : '#121212';
+          ctx.fill();
+          ctx.strokeStyle = i === 0 ? '#8AB4F8' : 'rgba(244, 241, 234, 0.12)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.fillStyle = i === 0 ? '#121212' : '#F4F1EA';
+          ctx.font = '600 13px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(mode, tx + tabW / 2, tabY + 25);
+        });
+        ctx.textAlign = 'left';
+
+        // Archival watercolor paper viewport
+        var paperX = frameX + 34;
+        var paperY = tabY + 62;
+        var paperW = frameW - 68;
+        var paperH = 680;
+
+        drawRoundedRect(ctx, paperX, paperY, paperW, paperH, 16);
+        ctx.fillStyle = '#F4F1EA';
+        ctx.fill();
+
+        ctx.save();
+        drawRoundedRect(ctx, paperX, paperY, paperW, paperH, 16);
+        ctx.clip();
+
+        // Wet-on-wet washes inside canvas
+        paintWatercolorBlob(ctx, paperX + 165, paperY + 230, 170, 140, [
+          [0, 'rgba(65, 118, 198, 0.62)'],
+          [0.65, 'rgba(138, 180, 248, 0.34)'],
+          [1, 'rgba(138, 180, 248, 0)'],
+        ], -0.25);
+        paintWatercolorBlob(ctx, paperX + 290, paperY + 340, 165, 130, [
+          [0, 'rgba(186, 98, 118, 0.52)'],
+          [0.65, 'rgba(219, 146, 152, 0.25)'],
+          [1, 'rgba(219, 146, 152, 0)'],
+        ], 0.35);
+        paintWatercolorBlob(ctx, paperX + 225, paperY + 465, 145, 105, [
+          [0, 'rgba(84, 138, 114, 0.5)'],
+          [0.7, 'rgba(128, 174, 149, 0.22)'],
+          [1, 'rgba(128, 174, 149, 0)'],
+        ], -0.15);
+        paintWatercolorBlob(ctx, paperX + 185, paperY + 170, 95, 78, [
+          [0, 'rgba(214, 162, 86, 0.42)'],
+          [1, 'rgba(214, 162, 86, 0)'],
+        ], 0.2);
+
+        // Delicate botanical stem ink accents
+        ctx.strokeStyle = 'rgba(42, 46, 54, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(paperX + 170, paperY + 560);
+        ctx.quadraticCurveTo(paperX + 205, paperY + 390, paperX + 265, paperY + 220);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(paperX + 210, paperY + 430);
+        ctx.quadraticCurveTo(paperX + 150, paperY + 365, paperX + 125, paperY + 310);
+        ctx.stroke();
+
+        paintPaperGrain(ctx, paperX, paperY, paperW, paperH, 101);
+        ctx.restore();
+
+        // Bottom brush & pigment tray
+        var trayY = paperY + paperH + 26;
+        drawRoundedRect(ctx, paperX, trayY, paperW, 178, 18);
+        ctx.fillStyle = '#121212';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(244, 241, 234, 0.1)';
+        ctx.stroke();
+
+        ctx.fillStyle = '#A1A1AA';
+        ctx.font = '500 12px Inter, sans-serif';
+        ctx.fillText('MINERAL PIGMENT PALETTE', paperX + 20, trayY + 30);
+
+        var swatches = ['#3B6BB5', '#8AB4F8', '#C66B7B', '#D9A45B', '#548A72', '#4B4453'];
+        swatches.forEach(function (hex, idx) {
+          var sx = paperX + 42 + idx * 72;
+          var sy = trayY + 66;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 21, 0, Math.PI * 2);
+          ctx.fillStyle = hex;
+          ctx.fill();
+          if (idx === 1) {
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#F4F1EA';
+            ctx.stroke();
+          }
+        });
+
+        // Water & pigment sliders
+        ctx.fillStyle = '#A1A1AA';
+        ctx.font = '500 12px Inter, sans-serif';
+        ctx.fillText('Water Load · 74%', paperX + 20, trayY + 122);
+        drawRoundedRect(ctx, paperX + 20, trayY + 134, paperW - 40, 8, 4);
+        ctx.fillStyle = '#27272A';
+        ctx.fill();
+        drawRoundedRect(ctx, paperX + 20, trayY + 134, (paperW - 40) * 0.74, 8, 4);
+        ctx.fillStyle = '#8AB4F8';
+        ctx.fill();
+      }
+
+      // 2. images/vellum-4k-frame-mockup-export.webp (800x600)
+      function renderFrameMockup(ctx, w, h) {
+        paintStudioBackdrop(ctx, w, h);
+
+        // Subtle gallery wall spotlight
+        var spot = ctx.createRadialGradient(w * 0.5, h * 0.25, 20, w * 0.5, h * 0.45, 440);
+        spot.addColorStop(0, 'rgba(244, 241, 234, 0.12)');
+        spot.addColorStop(1, 'rgba(18, 18, 18, 0)');
+        ctx.fillStyle = spot;
+        ctx.fillRect(0, 0, w, h);
+
+        // Outer museum frame shadow + warm matte black wood frame
+        var fx = 165;
+        var fy = 58;
+        var fw = 470;
+        var fh = 410;
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+        ctx.shadowBlur = 44;
+        ctx.shadowOffsetY = 24;
+        drawRoundedRect(ctx, fx, fy, fw, fh, 6);
+        ctx.fillStyle = '#201E1D';
+        ctx.fill();
+        ctx.restore();
+
+        ctx.lineWidth = 14;
+        ctx.strokeStyle = '#2C2724';
+        ctx.strokeRect(fx + 7, fy + 7, fw - 14, fh - 14);
+
+        // Archival bevel mat
+        ctx.fillStyle = '#F4F1EA';
+        ctx.fillRect(fx + 14, fy + 14, fw - 28, fh - 28);
+
+        // Inner artwork recess
+        var ax = fx + 62;
+        var ay = fy + 56;
+        var aw = fw - 124;
+        var ah = fh - 112;
+
+        ctx.fillStyle = '#EFEADF';
+        ctx.fillRect(ax, ay, aw, ah);
+        ctx.strokeStyle = 'rgba(40, 35, 28, 0.16)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(ax, ay, aw, ah);
+
+        // Framed coastal/botanical watercolor scene
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(ax, ay, aw, ah);
+        ctx.clip();
+
+        paintWatercolorBlob(ctx, ax + aw * 0.35, ay + ah * 0.38, 145, 95, [
+          [0, 'rgba(92, 136, 199, 0.55)'],
+          [0.7, 'rgba(138, 180, 248, 0.22)'],
+          [1, 'rgba(138, 180, 248, 0)'],
+        ], -0.1);
+        paintWatercolorBlob(ctx, ax + aw * 0.68, ay + ah * 0.44, 130, 88, [
+          [0, 'rgba(209, 148, 118, 0.48)'],
+          [0.7, 'rgba(232, 190, 152, 0.2)'],
+          [1, 'rgba(232, 190, 152, 0)'],
+        ], 0.15);
+        paintWatercolorBlob(ctx, ax + aw * 0.5, ay + ah * 0.78, 185, 68, [
+          [0, 'rgba(66, 98, 116, 0.58)'],
+          [1, 'rgba(66, 98, 116, 0)'],
+        ], 0);
+        paintPaperGrain(ctx, ax, ay, aw, ah, 202);
+        ctx.restore();
+
+        // Bottom caption strip
+        ctx.fillStyle = '#F4F1EA';
+        ctx.font = '600 22px "Playfair Display", Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('4K Gallery Frame Export · 300 DPI Ready', w / 2, 520);
+
+        ctx.fillStyle = '#A1A1AA';
+        ctx.font = '500 13px Inter, sans-serif';
+        ctx.fillText('VELLUM STUDIO MOCKUP ENGINE · ARCHIVAL COTTON MAT PRESETS', w / 2, 548);
+        ctx.textAlign = 'left';
+      }
+
+      // 3. images/vellum-watercolor-flowers-wash.webp (800x600)
+      function renderFlowersWash(ctx, w, h) {
+        paintStudioBackdrop(ctx, w, h);
+
+        // Full-bleed studio paper sheet inside dark framing
+        var px = 36;
+        var py = 36;
+        var pw = w - 72;
+        var ph = h - 72;
+
+        drawRoundedRect(ctx, px, py, pw, ph, 18);
+        ctx.fillStyle = '#F4F1EA';
+        ctx.fill();
+
+        ctx.save();
+        drawRoundedRect(ctx, px, py, pw, ph, 18);
+        ctx.clip();
+
+        // Ambient background wash
+        paintWatercolorBlob(ctx, w * 0.5, h * 0.5, 340, 220, [
+          [0, 'rgba(138, 180, 248, 0.22)'],
+          [0.7, 'rgba(216, 186, 156, 0.14)'],
+          [1, 'rgba(244, 241, 234, 0)'],
+        ], 0);
+
+        // Botanical watercolor flower petals (3 clusters)
+        var petals = [
+          { x: 265, y: 245, rx: 112, ry: 76, rot: -0.4, c1: 'rgba(188, 86, 114, 0.58)', c2: 'rgba(229, 154, 168, 0.22)' },
+          { x: 345, y: 195, rx: 95, ry: 72, rot: 0.35, c1: 'rgba(214, 128, 146, 0.55)', c2: 'rgba(244, 198, 206, 0.2)' },
+          { x: 330, y: 295, rx: 102, ry: 68, rot: 0.15, c1: 'rgba(162, 68, 98, 0.52)', c2: 'rgba(208, 132, 152, 0.18)' },
+          { x: 505, y: 255, rx: 118, ry: 82, rot: 0.4, c1: 'rgba(68, 114, 196, 0.58)', c2: 'rgba(138, 180, 248, 0.26)' },
+          { x: 565, y: 315, rx: 96, ry: 70, rot: -0.3, c1: 'rgba(92, 134, 214, 0.52)', c2: 'rgba(168, 198, 250, 0.22)' },
+          { x: 435, y: 365, rx: 108, ry: 68, rot: -0.2, c1: 'rgba(78, 136, 112, 0.52)', c2: 'rgba(132, 182, 158, 0.18)' },
+          { x: 255, y: 385, rx: 98, ry: 58, rot: 0.32, c1: 'rgba(92, 144, 108, 0.48)', c2: 'rgba(154, 192, 162, 0.16)' },
+          { x: 410, y: 185, rx: 76, ry: 58, rot: 0.1, c1: 'rgba(224, 174, 88, 0.48)', c2: 'rgba(242, 212, 148, 0.15)' },
+        ];
+
+        petals.forEach(function (p) {
+          paintWatercolorBlob(ctx, p.x, p.y, p.rx, p.ry, [
+            [0, p.c1],
+            [0.68, p.c2],
+            [1, 'rgba(244, 241, 234, 0)'],
+          ], p.rot);
+        });
+
+        // Subtle dark pigment blooms & stamen details
+        ctx.fillStyle = 'rgba(54, 42, 48, 0.52)';
+        [
+          [312, 248],
+          [326, 238],
+          [322, 258],
+          [512, 272],
+          [526, 265],
+          [518, 286],
+        ].forEach(function (pt) {
+          ctx.beginPath();
+          ctx.arc(pt[0], pt[1], 4.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        paintPaperGrain(ctx, px, py, pw, ph, 303);
+
+        // Dark translucent label pill anchored cleanly at bottom-left
+        drawRoundedRect(ctx, px + 26, py + ph - 72, 340, 46, 10);
+        ctx.fillStyle = 'rgba(18, 18, 18, 0.84)';
+        ctx.fill();
+        ctx.fillStyle = '#F4F1EA';
+        ctx.font = '600 15px "Playfair Display", Georgia, serif';
+        ctx.fillText('Wet-on-Wet Pigment Diffusion & Blooms', px + 44, py + ph - 44);
+        ctx.restore();
+      }
+
+      // 4. images/vellum-trace-auto-mask-demo.webp (800x600)
+      function renderTraceAutoMask(ctx, w, h) {
+        paintStudioBackdrop(ctx, w, h);
+
+        var cx = 42;
+        var cy = 44;
+        var cw = w - 84;
+        var ch = h - 122;
+        var splitX = cx + cw * 0.5;
+
+        drawRoundedRect(ctx, cx, cy, cw, ch, 18);
+        ctx.fillStyle = '#F4F1EA';
+        ctx.fill();
+
+        ctx.save();
+        drawRoundedRect(ctx, cx, cy, cw, ch, 18);
+        ctx.clip();
+
+        // Left side: clean faint graphite trace underlay
+        ctx.fillStyle = '#EFECE4';
+        ctx.fillRect(cx, cy, cw * 0.5, ch);
+
+        // Right side: auto-masked botanical watercolor inside exact silhouette
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(splitX, cy, cw * 0.5, ch);
+        ctx.clip();
+
+        // Soft studio wash constrained cleanly to right silhouette
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(splitX + 65, cy + ch * 0.5, 138, 165, -0.18, 0, Math.PI * 2);
+        ctx.clip();
+        paintWatercolorBlob(ctx, splitX + 45, cy + ch * 0.42, 165, 135, [
+          [0, 'rgba(65, 118, 198, 0.65)'],
+          [0.7, 'rgba(138, 180, 248, 0.34)'],
+          [1, 'rgba(138, 180, 248, 0)'],
+        ], 0.2);
+        paintWatercolorBlob(ctx, splitX + 115, cy + ch * 0.62, 135, 115, [
+          [0, 'rgba(84, 148, 122, 0.56)'],
+          [1, 'rgba(84, 148, 122, 0)'],
+        ], -0.25);
+        ctx.restore();
+        ctx.restore();
+
+        // Continuous botanical leaf outline spanning both sides
+        ctx.strokeStyle = 'rgba(34, 38, 46, 0.68)';
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        ctx.ellipse(splitX - 65, cy + ch * 0.5, 138, 165, 0.18, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.strokeStyle = 'rgba(138, 180, 248, 0.9)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(splitX + 65, cy + ch * 0.5, 138, 165, -0.18, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Center divider line & handle
+        ctx.strokeStyle = '#121212';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(splitX, cy);
+        ctx.lineTo(splitX, cy + ch);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(splitX, cy + ch * 0.5, 22, 0, Math.PI * 2);
+        ctx.fillStyle = '#121212';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#8AB4F8';
+        ctx.stroke();
+
+        ctx.fillStyle = '#F4F1EA';
+        ctx.font = '600 14px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('↔', splitX, cy + ch * 0.5 + 5);
+
+        // Corner labels
+        drawRoundedRect(ctx, cx + 20, cy + 20, 178, 34, 8);
+        ctx.fillStyle = 'rgba(18, 18, 18, 0.85)';
+        ctx.fill();
+        ctx.fillStyle = '#F4F1EA';
+        ctx.font = '600 12px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('1. GRAPHITE TRACE GUIDE', cx + 32, cy + 41);
+
+        drawRoundedRect(ctx, splitX + 20, cy + 20, 212, 34, 8);
+        ctx.fillStyle = 'rgba(18, 18, 18, 0.85)';
+        ctx.fill();
+        ctx.fillStyle = '#8AB4F8';
+        ctx.fillText('2. AUTO-MASK PROTECTED EDGE', splitX + 32, cy + 41);
+
+        paintPaperGrain(ctx, cx, cy, cw, ch, 404);
+        ctx.restore();
+
+        // Bottom caption
+        ctx.fillStyle = '#F4F1EA';
+        ctx.font = '600 20px "Playfair Display", Georgia, serif';
+        ctx.fillText('Trace Mode + Automatic Edge Masking', cx, h - 38);
+        ctx.fillStyle = '#A1A1AA';
+        ctx.font = '500 13px Inter, sans-serif';
+        ctx.fillText('Paint loose watercolor washes freely without bleeding outside your outline.', cx, h - 16);
+      }
+
+      // 5. images/vellum-og-share.jpg (1200x630)
+      function renderOgShare(ctx, w, h) {
+        paintStudioBackdrop(ctx, w, h);
+
+        // Decorative atmospheric watercolor washes on right side
+        paintWatercolorBlob(ctx, w * 0.82, h * 0.36, 260, 220, [
+          [0, 'rgba(138, 180, 248, 0.34)'],
+          [0.65, 'rgba(138, 180, 248, 0.12)'],
+          [1, 'rgba(18, 18, 18, 0)'],
+        ], -0.2);
+        paintWatercolorBlob(ctx, w * 0.74, h * 0.68, 220, 170, [
+          [0, 'rgba(202, 114, 134, 0.28)'],
+          [0.7, 'rgba(202, 114, 134, 0.08)'],
+          [1, 'rgba(18, 18, 18, 0)'],
+        ], 0.25);
+        paintWatercolorBlob(ctx, w * 0.9, h * 0.72, 180, 150, [
+          [0, 'rgba(244, 241, 234, 0.14)'],
+          [1, 'rgba(18, 18, 18, 0)'],
+        ], 0);
+
+        // Subtle studio border frame
+        drawRoundedRect(ctx, 32, 32, w - 64, h - 64, 24);
+        ctx.strokeStyle = 'rgba(244, 241, 234, 0.12)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Brand mark
+        drawVellumMonogram(ctx, 118, 134, 72);
+
+        ctx.fillStyle = '#8AB4F8';
+        ctx.font = '600 16px Inter, sans-serif';
+        ctx.fillText('DIGITAL WATERCOLOR STUDIO FOR ANDROID', 174, 126);
+
+        ctx.fillStyle = '#A1A1AA';
+        ctx.font = '500 15px Inter, sans-serif';
+        ctx.fillText('COMING SOON · EARLY ACCESS WAITLIST', 174, 152);
+
+        // Main Serif Headline
+        ctx.fillStyle = '#F4F1EA';
+        ctx.font = '700 68px "Playfair Display", Georgia, serif';
+        ctx.fillText('Vellum: Watercolor', 82, 286);
+        ctx.fillText('Painting', 82, 366);
+
+        // Subheadline
+        ctx.fillStyle = '#A1A1AA';
+        ctx.font = '400 24px Inter, sans-serif';
+        ctx.fillText('Authentic wet-on-wet physics, Trace & Auto-Mask, and 4K gallery exports.', 82, 434);
+
+        // Bottom domain & accent divider
+        ctx.fillStyle = 'rgba(244, 241, 234, 0.12)';
+        ctx.fillRect(82, 492, w - 164, 1);
+
+        ctx.fillStyle = '#F4F1EA';
+        ctx.font = '600 20px Inter, sans-serif';
+        ctx.fillText('vellumart.app', 82, 548);
+
+        drawRoundedRect(ctx, w - 342, 514, 260, 52, 12);
+        ctx.fillStyle = '#8AB4F8';
+        ctx.fill();
+        ctx.fillStyle = '#121212';
+        ctx.font = '600 18px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Join Android Early Access', w - 212, 546);
+        ctx.textAlign = 'left';
+      }
+
+      /* ----------------------------------------------------------------------
+       * Generation, Preview Rendering, and Download Logic
+       * ---------------------------------------------------------------------- */
+
+      var generatedCanvases = {};
+      var gridEl = document.getElementById('asset-grid');
+      var statusEl = document.getElementById('status-bar');
+      var downloadAllBtn = document.getElementById('download-all-btn');
+
+      function showStatus(msg) {
+        statusEl.textContent = msg;
+        statusEl.classList.add('visible');
+      }
+
+      function canvasToBlobPromise(canvas, mime, quality) {
+        return new Promise(function (resolve) {
+          canvas.toBlob(
+            function (blob) {
+              resolve(blob);
+            },
+            mime,
+            quality
+          );
+        });
+      }
+
+      function triggerBlobDownload(blob, filename) {
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 4000);
+      }
+
+      function downloadSingleAsset(asset) {
+        var canvas = generatedCanvases[asset.id];
+        if (!canvas) return Promise.resolve();
+        return canvasToBlobPromise(canvas, asset.mime, asset.quality).then(function (blob) {
+          if (!blob) {
+            showStatus('Unable to encode ' + asset.filename + ' in this browser.');
+            return;
+          }
+          triggerBlobDownload(blob, asset.filename);
+          showStatus(
+            'Downloaded ' +
+              asset.filename +
+              ' (' +
+              Math.round(blob.size / 1024) +
+              ' KB). Move it to ' +
+              asset.targetPath +
+              '.'
+          );
+        });
+      }
+
+      function buildUI() {
+        gridEl.innerHTML = '';
+
+        ASSETS.forEach(function (asset) {
+          var canvas = document.createElement('canvas');
+          canvas.width = asset.width;
+          canvas.height = asset.height;
+          var ctx = canvas.getContext('2d');
+          asset.render(ctx, asset.width, asset.height);
+          generatedCanvases[asset.id] = canvas;
+
+          var card = document.createElement('article');
+          card.className = 'card';
+
+          var stage = document.createElement('div');
+          stage.className = 'preview-stage';
+          stage.appendChild(canvas);
+
+          var body = document.createElement('div');
+          body.className = 'card-body';
+
+          var pathEl = document.createElement('p');
+          pathEl.className = 'asset-path';
+          pathEl.textContent = asset.targetPath;
+
+          var meta = document.createElement('div');
+          meta.className = 'asset-meta';
+          meta.innerHTML =
+            '<span>' +
+            asset.title +
+            '</span><span>' +
+            asset.width +
+            ' × ' +
+            asset.height +
+            '</span>';
+
+          var footer = document.createElement('div');
+          footer.className = 'card-footer';
+
+          var sizeTag = document.createElement('span');
+          sizeTag.className = 'size-tag';
+          sizeTag.textContent = asset.mime === 'image/webp' ? 'WebP · 90%' : 'JPEG · 92%';
+
+          var dlBtn = document.createElement('button');
+          dlBtn.type = 'button';
+          dlBtn.className = 'btn-secondary';
+          dlBtn.textContent = 'Download File';
+          dlBtn.addEventListener('click', function () {
+            downloadSingleAsset(asset);
+          });
+
+          footer.appendChild(sizeTag);
+          footer.appendChild(dlBtn);
+          body.appendChild(pathEl);
+          body.appendChild(meta);
+          body.appendChild(footer);
+          card.appendChild(stage);
+          card.appendChild(body);
+          gridEl.appendChild(card);
+        });
+      }
+
+      downloadAllBtn.addEventListener('click', function () {
+        downloadAllBtn.disabled = true;
+        downloadAllBtn.textContent = 'Generating & Downloading...';
+
+        var chain = Promise.resolve();
+        ASSETS.forEach(function (asset, idx) {
+          chain = chain.then(function () {
+            return new Promise(function (resolve) {
+              window.setTimeout(function () {
+                downloadSingleAsset(asset).then(resolve);
+              }, idx === 0 ? 0 : 280);
+            });
+          });
+        });
+
+        chain.then(function () {
+          downloadAllBtn.disabled = false;
+          downloadAllBtn.textContent = 'Generate & Download All 5 Assets';
+          showStatus(
+            'All 5 Vellum placeholder assets downloaded! Place them into the images/ folder matching the paths shown below.'
+          );
+        });
+      });
+
+      // Wait for web fonts when available so Playfair Display & Inter render crisply on Canvas
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(buildUI);
+      } else {
+        buildUI();
+      }
+    })();
+  </script>
+</body>
+</html>

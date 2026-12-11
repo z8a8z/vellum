@@ -1,0 +1,73 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: #121212;
+    color: #F4F1EA;
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    @apply bg-vellum-bg text-vellum-cream font-sans antialiased selection:bg-vellum-accent selection:text-vellum-bg;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-serif text-vellum-cream tracking-tight;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid #8AB4F8;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .vellum-container {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8;
+  }
+
+  .vellum-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-vellum-accent px-6 py-3 text-sm font-semibold text-vellum-bg transition-colors duration-200 hover:bg-[#a6c6fa] active:bg-[#75a5f5] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .vellum-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-vellum-cream/15 bg-vellum-card px-5 py-3 text-sm font-medium text-vellum-cream transition-colors duration-200 hover:border-vellum-cream/30 hover:bg-[#242427];
+  }
+
+  .vellum-surface {
+    @apply rounded-2xl border border-vellum-cream/10 bg-vellum-card shadow-vellum-card;
+  }
+
+  .vellum-faq-panel {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 260ms ease, opacity 220ms ease;
+    opacity: 0;
+  }
+
+  .vellum-faq-panel[data-open="true"] {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vellum-faq-panel {
+      transition: none;
+    }
+  }
+}
